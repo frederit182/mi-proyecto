@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego del Número Secreto</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .game-info {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            color: #34495e;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            margin: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1c2c7;
+        }
+        
+        .console {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            text-align: left;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .console-line {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Número Secreto</h1>
+        <div class="game-info">
+            <p><strong>Instrucciones:</strong></p>
+            <p>Tienes 2 oportunidades para adivinar un número entre 1 y 10</p>
+        </div>
+        
+        <button onclick="iniciarJuego()">🎯 Iniciar Juego</button>
+        <button onclick="limpiarConsola()">🧹 Limpiar</button>
+        
+        <div id="console" class="console">
+            <div class="console-line">🎮 Presiona "Iniciar Juego" para comenzar...</div>
+        </div>
+    </div>
+
+    <script>
+        let consoleDiv = document.getElementById('console');
+        
+        function log(mensaje) {
+            const linea = document.createElement('div');
+            linea.className = 'console-line';
+            linea.textContent = mensaje;
+            consoleDiv.appendChild(linea);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        function limpiarConsola() {
+            consoleDiv.innerHTML = '<div class="console-line">🎮 Consola limpia. Presiona "Iniciar Juego"...</div>';
+        }
+        
+        function iniciarJuego() {
+            // Limpiar consola al iniciar
+            consoleDiv.innerHTML = '';
+            
+            // Generar número secreto entre 1 y 10
+            const numeroSecreto = Math.floor(Math.random() * 10) + 1;
+            let intentos = 0;
+            const maxIntentos = 2;
+
+            log("🎮 ¡Juego del Número Secreto!");
+            log(`Tienes ${maxIntentos} oportunidades para adivinar`);
+            log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+            // Primer intento
+            intentos++;
+            const primerIntento = parseInt(
+                prompt(`Intento ${intentos}/${maxIntentos}: Adivina el número secreto entre 1 y 10`)
+            );
+
+            // Validar entrada
+            if (isNaN(primerIntento) || primerIntento < 1 || primerIntento > 10) {
+                log("❌ Número inválido. Debe ser entre 1 y 10");
+                return;
+            }
+
+            log(`Primer intento: ${primerIntento}`);
+
+            if (primerIntento === numeroSecreto) {
+                log("🎉 ¡FELICIDADES! Adivinaste en el primer intento!");
+                log(`🏆 El número secreto era: ${numeroSecreto}`);
+            } else {
+                // Dar pista para el segundo intento
+                let pista = "";
+                if (primerIntento < numeroSecreto) {
+                    pista = `📈 El número secreto es MAYOR que ${primerIntento}`;
+                    log(pista);
+                } else {
+                    pista = `📉 El número secreto es MENOR que ${primerIntento}`;
+                    log(pista);
+                }
+                
+                log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+                
+                // Segundo intento - mostrar la pista también en el prompt
+                intentos++;
+                const segundoIntento = parseInt(
+                    prompt(`PISTA: ${pista}\n\nIntento ${intentos}/${maxIntentos}: ¿Cuál es el número secreto?`)
+                );
+                
+                // Validar entrada del segundo intento
+                if (isNaN(segundoIntento) || segundoIntento < 1 || segundoIntento > 10) {
+                    log("❌ Número inválido en segundo intento");
+                    log(`💡 El número secreto era: ${numeroSecreto}`);
+                    return;
+                }
+                
+                log(`Segundo intento: ${segundoIntento}`);
+                
+                if (segundoIntento === numeroSecreto) {
+                    log("🎉 ¡EXCELENTE! Adivinaste en el segundo intento!");
+                    log(`🏆 El número secreto era: ${numeroSecreto}`);
+                } else {
+                    log("😔 Se acabaron los intentos...");
+                    log(`💡 El número secreto era: ${numeroSecreto}`);
+                    
+                    // Mostrar qué tan cerca estuvieron
+                    const distancia1 = Math.abs(primerIntento - numeroSecreto);
+                    const distancia2 = Math.abs(segundoIntento - numeroSecreto);
+                    const mejorIntento = distancia1 <= distancia2 ? primerIntento : segundoIntento;
+                    log(`🎯 Tu mejor intento fue: ${mejorIntento}`);
+                }
+            }
+            
+            log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+            log("🔄 ¿Quieres jugar otra vez?");
+        }
+    </script>
+</body>
+</html>
